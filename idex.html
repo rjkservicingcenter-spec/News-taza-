@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveTaza 24x7 - Breaking News</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;background:#f4f6f9;}
+header{
+background:#b80000;color:#fff;
+padding:15px 25px;
+display:flex;justify-content:space-between;
+align-items:center;flex-wrap:wrap;
+}
+.logo{font-size:26px;font-weight:700;}
+nav button{
+background:none;border:none;color:#fff;
+margin:5px 10px;cursor:pointer;font-weight:500;
+}
+nav button:hover{text-decoration:underline;}
+.search-box input{
+padding:6px;border:none;border-radius:4px;
+}
+.search-box button{
+padding:6px 10px;border:none;
+background:#000;color:#fff;
+border-radius:4px;cursor:pointer;
+}
+.breaking{
+background:#000;color:#fff;
+padding:8px 15px;
+overflow:hidden;white-space:nowrap;
+}
+.breaking span{
+display:inline-block;padding-left:100%;
+animation:scroll 18s linear infinite;
+}
+@keyframes scroll{
+0%{transform:translateX(0);}
+100%{transform:translateX(-100%);}
+}
+.container{padding:25px;}
+.section-title{
+font-size:22px;margin-bottom:20px;
+border-left:5px solid #b80000;
+padding-left:10px;
+}
+.news-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+.news-card{
+background:#fff;border-radius:10px;
+box-shadow:0 5px 12px rgba(0,0,0,0.08);
+overflow:hidden;transition:.3s;
+}
+.news-card:hover{transform:translateY(-5px);}
+.news-card img{
+width:100%;height:180px;object-fit:cover;
+}
+.news-content{padding:15px;}
+.news-content h3{font-size:16px;margin-bottom:8px;}
+.news-content p{font-size:14px;color:#555;}
+.news-content a{
+display:inline-block;margin-top:10px;
+color:#b80000;font-weight:600;
+text-decoration:none;
+}
+.news-content a:hover{text-decoration:underline;}
+footer{
+background:#111;color:#ddd;
+padding:30px;margin-top:40px;
+text-align:center;
+}
+.error{
+color:red;font-weight:bold;margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">LiveTaza 24x7</div>
+
+<nav>
+<button onclick="loadNews('')">Home</button>
+<button onclick="loadNews('world')">World</button>
+<button onclick="loadNews('business')">Business</button>
+<button onclick="loadNews('technology')">Technology</button>
+<button onclick="loadNews('sports')">Sports</button>
+<button onclick="loadNews('science')">Science</button>
+<button onclick="loadNews('entertainment')">Entertainment</button>
+</nav>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search news...">
+<button onclick="searchNews()">Search</button>
+</div>
+</header>
+
+<div class="breaking">
+🔴 Breaking News: 
+<span>Latest breaking news from India and around the world...</span>
+</div>
+
+<div class="container">
+<div class="section-title">Top Headlines</div>
+<div id="news-container" class="news-grid"></div>
+<div id="error-message" class="error"></div>
+</div>
+
+<footer>
+© 2026 LiveTaza 24x7 | All Rights Reserved
+</footer>
+
+<script>
+const apiKey = "45b8eda64bb402f69cf86f3efbda283b";
+
+async function loadNews(category){
+let url = `https://gnews.io/api/v4/top-headlines?lang=en&country=in&max=12&apikey=${apiKey}`;
+
+if(category){
+url = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=en&country=in&max=12&apikey=${apiKey}`;
+}
+
+fetchNews(url);
+}
+
+async function searchNews(){
+const query = document.getElementById("searchInput").value;
+if(!query) return;
+
+let url = `https://gnews.io/api/v4/search?q=${query}&lang=en&max=12&apikey=${apiKey}`;
+fetchNews(url);
+}
+
+async function fetchNews(url){
+const container = document.getElementById("news-container");
+const errorBox = document.getElementById("error-message");
+
+container.innerHTML = "";
+errorBox.innerHTML = "Loading news...";
+
+try{
+const response = await fetch(url);
+const data = await response.json();
+
+if(data.errors){
+errorBox.innerHTML = "API Error: " + data.errors;
+console.log(data);
+return;
+}
+
+if(!data.articles || data.articles.length === 0){
+errorBox.innerHTML = "No news found.";
+return;
+}
+
+errorBox.innerHTML = "";
+
+data.articles.forEach(article=>{
+const card = document.createElement("div");
+card.className="news-card";
+card.innerHTML=`
+<img src="${article.image || 'https://via.placeholder.com/400'}">
+<div class="news-content">
+<h3>${article.title}</h3>
+<p>${article.description || ''}</p>
+<a href="${article.url}" target="_blank">Read Full Article</a>
+</div>
+`;
+container.appendChild(card);
+});
+
+}catch(error){
+errorBox.innerHTML = "Network or API problem. Check console.";
+console.error(error);
+}
+}
+
+loadNews('');
+</script>
+
+</body>
+</html>
